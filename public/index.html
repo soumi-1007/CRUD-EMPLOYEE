@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Employee Management</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Segoe UI, Arial;
+            background: linear-gradient(120deg, #eef2f7, #dbe7f5);
+            padding: 20px;
+        }
+
+        /* TITLE */
+.pagination{
+    margin-top: 15px;
+}
+        .page-title {
+            text-align: center;
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        /* LAYOUT */
+
+        .wrapper {
+    display: flex;
+    gap: 30px;
+    max-width: 1300px;
+    margin: auto;
+    align-items: stretch;
+}
+
+        /* FORM */
+
+        .form-section {
+    width: 400px;
+}
+
+.form-section h2{
+    margin-bottom: 15px;
+}
+
+        form {
+            background: white;
+            padding: 18px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 6px;
+            margin-top: 3px;
+            margin-bottom: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        textarea {
+            height: 40px;
+        }
+
+        button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button[type="submit"] {
+            background: #007BFF;
+            color: white;
+        }
+
+        /* TABLE */
+
+        .table-section {
+            flex: 1;
+        }
+.controls{
+    margin-bottom: 10px;
+    width: 95%;
+}
+        .controls select {
+            padding: 6px;
+        }
+
+        
+        
+.stats{
+    margin-bottom: 15px;
+    display: flex;
+    gap: 10px;
+    font-size: 14px;
+    width: 95%;
+}
+        .stats span {
+            background: #007BFF;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        /* TABLE */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .table-section{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#employeeTable{
+    width: 95%;
+}
+
+        .form-section {
+    width: 400px;
+}
+
+ th {
+    background: #2c3e50;
+    color: white;
+    padding: 16px;
+    font-size: 14px;
+}
+
+  td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+    text-align: center;
+}
+
+        .editBtn {
+            background: #ffc107;
+        }
+
+        .deleteBtn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .error {
+            color: red;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-title">Employee Management</div>
+
+    <div class="wrapper">
+
+        <!-- FORM -->
+
+        <div class="form-section">
+
+            <h2>Employee Registration</h2>
+
+            <form id="employeeForm">
+
+                <label>Employee ID</label>
+                <input type="text" id="empId">
+                <div class="error" id="empIdError"></div>
+
+                <label>Name</label>
+                <input type="text" id="name">
+                <div class="error" id="nameError"></div>
+
+                <label>Email</label>
+                <input type="email" id="email">
+                <div class="error" id="emailError"></div>
+
+                <label>Phone</label>
+                <input type="text" id="phone">
+                <div class="error" id="phoneError"></div>
+
+                <label>Gender</label>
+                <select id="gender">
+                    <option value="">Select Gender</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                </select>
+
+                <label>Department</label>
+                <select id="department">
+                    <option value="">Select Department</option>
+                    <option>IT</option>
+                    <option>HR</option>
+                    <option>Finance</option>
+                    <option>Marketing</option>
+                    <option>Sales</option>
+                </select>
+
+                <label>Designation</label>
+                <input type="text" id="designation">
+
+                <label>Salary</label>
+                <input type="number" id="salary">
+
+                <label>Joining Date</label>
+                <input type="date" id="joiningDate">
+
+                <label>Address</label>
+                <textarea id="address"></textarea>
+
+                <button type="submit">Save Employee</button>
+
+            </form>
+
+        </div>
+
+
+        <!-- TABLE -->
+
+        <div class="table-section">
+
+            <h2>Employee List</h2>
+
+            <div class="controls">
+
+                <select id="departmentFilter" onchange="filterDepartment()">
+                    <option value="">All Departments</option>
+                    <option>IT</option>
+                    <option>HR</option>
+                    <option>Finance</option>
+                    <option>Marketing</option>
+                    <option>Sales</option>
+                </select>
+
+            </div>
+
+            <div class="stats">
+                Total Employees: <span id="totalEmployees">0</span>
+                IT: <span id="itCount">0</span>
+                HR: <span id="hrCount">0</span>
+                Finance: <span id="financeCount">0</span>
+                Marketing: <span id="marketingCount">0</span>
+                Sales: <span id="salesCount">0</span>
+            </div>
+
+            <!-- PIE CHART SPACE -->
+
+            <table id="employeeTable">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Salary</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tableBody">
+
+                </tbody>
+
+            </table>
+
+            <div class="pagination">
+                <button onclick="prevPage()">Previous</button>
+                <span id="pageNumber">1</span>
+                <button onclick="nextPage()">Next</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        let editId = null;
+        let employeesData = [];
+        let currentPage = 1;
+        let rowsPerPage = 5;
+
+        document.getElementById("employeeForm").addEventListener("submit", async function (e) {
+
+            e.preventDefault();
+
+            const empId = document.getElementById("empId").value;
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const phone = document.getElementById("phone").value;
+            const gender = document.getElementById("gender").value;
+            const department = document.getElementById("department").value;
+            const designation = document.getElementById("designation").value;
+            const salary = document.getElementById("salary").value;
+            const joiningDate = document.getElementById("joiningDate").value;
+            const address = document.getElementById("address").value;
+
+            const employee = {
+                empId, name, email, phone, gender, department, designation, salary, joiningDate, address
+            };
+
+            if (editId) {
+
+                await fetch("/updateEmployee/" + editId, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(employee)
+                });
+
+                alert("Employee Updated");
+                editId = null;
+
+            } else {
+
+                await fetch("/addEmployee", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(employee)
+                });
+
+                alert("Employee Added");
+            }
+
+            this.reset();
+            loadEmployees();
+
+        });
+
+        async function loadEmployees() {
+
+            const res = await fetch("/employees");
+            employeesData = await res.json();
+
+            updateStats();
+            displayEmployees();
+
+        }
+
+
+        function displayEmployees() {
+
+            const table = document.querySelector("#employeeTable tbody");
+            table.innerHTML = "";
+
+            const start = (currentPage - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+
+            const items = employeesData.slice(start, end);
+
+            items.forEach(emp => {
+
+                const row = `
+<tr>
+<td>${emp.empId}</td>
+<td>${emp.name}</td>
+<td>${emp.email}</td>
+<td>${emp.phone}</td>
+<td>${emp.department}</td>
+<td>${emp.designation}</td>
+<td>${emp.salary}</td>
+<td>
+<button class="editBtn" onclick="editEmployee('${emp._id}','${emp.empId}','${emp.name}','${emp.email}','${emp.phone}','${emp.gender}','${emp.department}','${emp.designation}','${emp.salary}','${emp.joiningDate}','${emp.address}')">Edit</button>
+<button class="deleteBtn" onclick="deleteEmployee('${emp._id}')">Delete</button>
+</td>
+</tr>
+`;
+
+                table.innerHTML += row;
+
+            });
+
+            document.getElementById("pageNumber").innerText = currentPage;
+
+        }
+
+        function updateStats() {
+
+            let total = employeesData.length;
+            let it = 0, hr = 0, finance = 0, marketing = 0, sales = 0;
+
+            employeesData.forEach(emp => {
+                if (emp.department === "IT") it++;
+                if (emp.department === "HR") hr++;
+                if (emp.department === "Finance") finance++;
+                if (emp.department === "Marketing") marketing++;
+                if (emp.department === "Sales") sales++;
+            });
+
+            document.getElementById("totalEmployees").innerText = total;
+            document.getElementById("itCount").innerText = it;
+            document.getElementById("hrCount").innerText = hr;
+            document.getElementById("financeCount").innerText = finance;
+            document.getElementById("marketingCount").innerText = marketing;
+            document.getElementById("salesCount").innerText = sales;
+
+        }
+        function filterDepartment() {
+
+    const selectedDept = document.getElementById("departmentFilter").value;
+
+    let filteredEmployees;
+
+    if (selectedDept === "" || selectedDept === "All Departments") {
+        filteredEmployees = employeesData;
+    } else {
+        filteredEmployees = employeesData.filter(emp => emp.department === selectedDept);
+    }
+
+    const table = document.querySelector("#employeeTable tbody");
+    table.innerHTML = "";
+
+    const start = (currentPage - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+
+    const items = filteredEmployees.slice(start, end);
+
+    items.forEach(emp => {
+
+        const row = `
+<tr>
+<td>${emp.empId}</td>
+<td>${emp.name}</td>
+<td>${emp.email}</td>
+<td>${emp.phone}</td>
+<td>${emp.department}</td>
+<td>${emp.designation}</td>
+<td>${emp.salary}</td>
+<td>
+<button class="editBtn" onclick="editEmployee('${emp._id}','${emp.empId}','${emp.name}','${emp.email}','${emp.phone}','${emp.gender}','${emp.department}','${emp.designation}','${emp.salary}','${emp.joiningDate}','${emp.address}')">Edit</button>
+<button class="deleteBtn" onclick="deleteEmployee('${emp._id}')">Delete</button>
+</td>
+</tr>
+`;
+
+        table.innerHTML += row;
+
+    });
+
+}
+
+        function nextPage() {
+            if (currentPage * rowsPerPage < employeesData.length) {
+                currentPage++;
+                displayEmployees();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                displayEmployees();
+            }
+        }
+
+        function editEmployee(id, empId, name, email, phone, gender, department, designation, salary, joiningDate, address) {
+
+            editId = id;
+
+            document.getElementById("empId").value = empId;
+            document.getElementById("name").value = name;
+            document.getElementById("email").value = email;
+            document.getElementById("phone").value = phone;
+            document.getElementById("gender").value = gender;
+            document.getElementById("department").value = department;
+            document.getElementById("designation").value = designation;
+            document.getElementById("salary").value = salary;
+            document.getElementById("joiningDate").value = joiningDate;
+            document.getElementById("address").value = address;
+
+        }
+
+        async function deleteEmployee(id) {
+
+            if (!confirm("Delete employee?")) return;
+
+            await fetch("/deleteEmployee/" + id, { method: "DELETE" });
+
+            alert("Employee Deleted");
+            loadEmployees();
+
+        }
+
+        loadEmployees();
+
+    </script>
+
+</body>
+
+</html>
